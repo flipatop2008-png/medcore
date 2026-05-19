@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Приёмы{% endblock %}
+{% block page_title %}Расписание приёмов{% endblock %}
+{% block page_meta %}Управление записями пациентов{% endblock %}
+
+{% block topbar_actions %}
+<div class="search-bar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </svg>
+  <input type="text" id="searchInput" placeholder="Поиск по ИИН..." value="{{ query }}">
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="table-wrap">
+    <table id="appointmentTable">
+      <thead>
+        <tr>
+          <th>Пациент</th>
+          <th>ИИН</th>
+          <th>Врач</th>
+          <th>Дата и время</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        {% for appt in page_obj %}
+        <tr>
+          <td>{{ appt.patient.full_name }}</td>
+          <td style="font-family: monospace; color: var(--muted); font-size: 13px;">{{ appt.patient.iin }}</td>
+          <td>
+            {% if appt.doctor %}
+              <div style="font-weight:500">{{ appt.doctor.full_name }}</div>
+              <div style="font-size:12px; color:var(--muted)">{{ appt.doctor.specialty }}</div>
+            {% else %}
+              <span style="color:var(--muted)">—</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap">{{ appt.date_time|date:"d.m.Y" }} <span style="color:var(--muted)">{{ appt.date_time|date:"H:i" }}</span></td>
+          <td>
+            {% if appt.status == 'Ожидает' %}
+              <span class="badge waiting">{{ appt.status }}</span>
+            {% elif appt.status == 'Завершен' %}
+              <span class="badge done">{{ appt.status }}</span>
+            {% else %}
+              <span class="badge cancel">{{ appt.status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:40px">Приёмы не найдены</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}">&#8592;</a>
+    {% else %}
+      <span class="disabled">&#8592;</span>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if page_obj.number == num %}
+        <span class="current">{{ num }}</span>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}">&#8594;</a>
+    {% else %}
+      <span class="disabled">&#8594;</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let searchTimer;
+  const input = document.getElementById('searchInput');
+  const tbody = document.getElementById('tableBody');
+
+  input.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const q = input.value.trim();
+      if (!q) { location.href = '{% url "appointment_list" %}'; return; }
+
+      fetch(`{% url "appointment_list" %}?search=${encodeURIComponent(q)}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+      .then(r => r.json())
+      .then(({ data }) => {
+        if (!data.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:40px">Ничего не найдено</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.map(a => {
+          const badgeClass = a.status === 'Ожидает' ? 'waiting' : a.status === 'Завершен' ? 'done' : 'cancel';
+          return `<tr>
+            <td>${a.patient}</td>
+            <td style="font-family:monospace;color:var(--muted);font-size:13px">${a.iin}</td>
+            <td>${a.doctor}</td>
+            <td style="white-space:nowrap">${a.date_time}</td>
+            <td><span class="badge ${badgeClass}">${a.status}</span></td>
+          </tr>`;
+        }).join('');
+      });
+    }, 300);
+  });
+</script>
+{% endblock %}

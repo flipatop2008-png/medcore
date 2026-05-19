@@ -1,0 +1,50 @@
+{% for appt in page_obj %}
+<tr>
+    <td>{{ appt.id }}</td>
+    <td>{{ appt.date_time|date:"Y-m-d H:i" }}</td>
+    <td>
+        <strong>{{ appt.patient.full_name }}</strong>
+        <br><small class="text-muted">ИИН: {{ appt.patient.iin }}</small>
+    </td>
+    <td>{{ appt.doctor.user.last_name }} {{ appt.doctor.user.first_name }} ({{ appt.doctor.specialty }})</td>
+    <td>
+        {% if appt.status == 'Завершен' or appt.status == 'completed' %}
+            <span class="badge bg-success">Завершен</span>
+        {% elif appt.status == 'Ожидает' or appt.status == 'pending' %}
+            <span class="badge bg-warning text-dark">Ожидает</span>
+        {% else %}
+            <span class="badge bg-danger">Отменен</span>
+        {% endif %}
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5" class="text-center text-muted py-4">Приемы не найдены</td>
+</tr>
+{% endfor %}
+
+{% if page_obj.has_other_pages %}
+<tr>
+    <td colspan="5" class="border-0 pt-4">
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Назад</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Вперед</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </td>
+</tr>
+{% endif %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block auth_content %}
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .auth-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    width: 100%;
+  }
+  .auth-left {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 56px;
+  }
+  .auth-brand {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 52px;
+  }
+  .brand-icon {
+    width: 46px; height: 46px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: grid; place-items: center;
+  }
+  .brand-icon svg { width: 26px; height: 26px; }
+  .brand-name { font-family: var(--font-head); font-size: 26px; font-weight: 800; }
+  .brand-sub { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  h1 { font-family: var(--font-head); font-size: 34px; font-weight: 800; margin-bottom: 8px; line-height: 1.1; }
+  .auth-sub { color: var(--muted); margin-bottom: 36px; font-size: 15px; }
+
+  .divider { text-align: center; color: var(--muted); font-size: 13px; margin: 20px 0; }
+  .register-link { text-align: center; font-size: 14px; color: var(--muted); margin-top: 16px; }
+  .register-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+  .auth-right {
+    background: linear-gradient(135deg, #0d1829 0%, #0b1520 50%, #060d18 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .auth-right::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,212,255,.15) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .auth-art {
+    position: relative; text-align: center; z-index: 1; padding: 40px;
+  }
+  .auth-art h2 { font-family: var(--font-head); font-size: 28px; font-weight: 800; line-height: 1.25; margin-bottom: 16px; }
+  .auth-art p { color: var(--muted); font-size: 15px; max-width: 300px; margin: 0 auto; }
+  .art-icon {
+    width: 100px; height: 100px;
+    background: rgba(0,212,255,.1);
+    border: 1px solid rgba(0,212,255,.2);
+    border-radius: 24px;
+    display: grid; place-items: center;
+    margin: 0 auto 28px;
+  }
+  .art-icon svg { width: 52px; height: 52px; color: var(--accent); }
+  @media (max-width: 700px) {
+    .auth-shell { grid-template-columns: 1fr; }
+    .auth-right { display: none; }
+  }
+</style>
+
+<div class="auth-shell">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0b0f1a" stroke-width="2.5" stroke-linecap="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">MedCore</div>
+        <div class="brand-sub">Медицинская система</div>
+      </div>
+    </div>
+
+    <h1>Добро<br>пожаловать</h1>
+    <p class="auth-sub">Войдите в свой аккаунт для работы с системой</p>
+
+    {% if form.errors %}
+      <ul class="messages" style="margin-bottom: 20px">
+        <li class="error">Неверный логин или пароль</li>
+      </ul>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Логин</label>
+        <input type="text" name="username" placeholder="Введите логин" autofocus>
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" name="password" placeholder="Введите пароль">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top: 8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Войти
+      </button>
+    </form>
+
+    <p class="register-link">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-art">
+      <div class="art-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <h2>Управляйте клиникой<br>эффективно</h2>
+      <p>Единая система для учёта пациентов, врачей и расписания приёмов</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
